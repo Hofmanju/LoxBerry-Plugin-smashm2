@@ -10,5 +10,6 @@
   "publish": {"throttle": 5, "only_changed": true, "phases": true, "extended": false, "json": false},
   "pv": {"source": "none", "meter_serial": "", "meter_direction": "export", "topic": "", "factor": 1.0},
   "battery": {"source": "none", "power_topic": "", "power_positive": "discharge", "soc_topic": ""},
+  "external": {"timeout_h": 48},
   "visu": {"public": false, "max_power": 10000}
 }

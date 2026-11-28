@@ -277,13 +277,14 @@
   // ------------------------------------------------------------------ KPIs & Phasen
   function renderKpis(box, st) {
     var fl = st.flow || {}, td = fl.today || {}, t = (st.meter && st.meter.total) || {};
-    function kpi(k, v, unit, pct, color) {
+    function kpi(k, v, unit, pct, color, sub) {
       return '<div class="shm-kpi"><div class="k">' + k + '</div><div class="v">' + v + (unit ? '<small>' + unit + '</small>' : '') +
-        '</div>' + (pct != null ? '<div class="bar"><i style="width:' + clamp(pct, 0, 100) + '%;background:' + color + '"></i></div>' : '') + '</div>';
+        '</div>' + (color ? '<div class="bar"><i style="width:' + (pct != null ? clamp(pct, 0, 100) : 0) + '%;background:' + color + '"></i></div>' : '') +
+        (sub ? '<div style="font-size:11px;color:#5f6b82;margin-top:4px">' + sub + '</div>' : '') + '</div>';
     }
     box.innerHTML =
-      kpi('Autarkie', num(fl.autarky, 0), '%', fl.autarky, C.exp) +
-      kpi('Eigenverbrauch', num(fl.selfconsumption, 0), '%', fl.selfconsumption, C.pv) +
+      kpi('Autarkie heute', num(td.autarky, 0), '%', td.autarky, C.exp, 'aktuell ' + num(fl.autarky, 0) + ' %') +
+      kpi('Eigenverbrauch heute', num(td.selfconsumption, 0), '%', td.selfconsumption, C.pv, (fl.selfconsumption != null ? 'aktuell ' + num(fl.selfconsumption, 0) + ' %' : 'aktuell keine PV-Erzeugung')) +
       kpi('Netzbezug heute', num(td.energy_import, 2), 'kWh') +
       kpi('Einspeisung heute', num(td.energy_export, 2), 'kWh') +
       kpi('PV heute', num(td.pv_energy, 2), 'kWh') +

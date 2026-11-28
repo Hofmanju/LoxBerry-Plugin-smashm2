@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import speedwire  # noqa: E402
 from minimqtt import MiniMQTT  # noqa: E402
 
-VERSION = "1.0.7"
+VERSION = "1.0.8"
 PLUGIN = "smashm2"
 # Pfade: Die Platzhalter REPLACELB... ersetzt der LoxBerry-Installer bei der Installation.
 LBHOME = os.environ.get("LBHOMEDIR") or "REPLACELBHOMEDIR"
@@ -71,6 +71,9 @@ DEFAULT_CONFIG = {
         "power_topic": "",
         "power_positive": "discharge",  # discharge | charge
         "soc_topic": "",
+    },
+    "external": {
+        "timeout_h": 48,          # externe PV-/Batteriewerte gelten so lange (Loxone sendet nur bei Änderung)
     },
     "visu": {
         "public": False,
@@ -420,7 +423,12 @@ class Daemon:
             if v is not None:
                 self.ext[key] = (v, time.time())
 
-    def ext_value(self, key, max_age=120):
+    def ext_value(self, key, max_age=None):
+        if max_age is None:
+            try:
+                max_age = max(1.0, min(168.0, float(self.cfg["external"].get("timeout_h", 48)))) * 3600
+            except (TypeError, ValueError):
+                max_age = 48 * 3600
         v = self.ext.get(key)
         if v and time.time() - v[1] <= max_age:
             return v[0]
@@ -512,18 +520,18 @@ class Daemon:
                 key = "p_export" if pvc.get("meter_direction", "export") == "export" else "p_import"
                 pv = pm["total"].get(key)
         elif pvc["source"] == "mqtt":
-            v = self.ext_value("pv", max_age=900)
+            v = self.ext_value("pv")
             if v is not None:
                 pv = max(0.0, v * float(pvc.get("factor") or 1.0))
         bat = soc = None
         if self.cfg["battery"]["source"] == "mqtt":
-            bat = self.ext_value("bat_power", max_age=900)
+            bat = self.ext_value("bat_power")
             if bat is not None and self.cfg["battery"].get("power_positive") == "charge":
                 bat = -bat
-            soc = self.ext_value("bat_soc", max_age=900)
+            soc = self.ext_value("bat_soc")
         flow["pv"] = round(pv, 1) if pv is not None else None
         flow["battery"] = round(bat, 1) if bat is not None else None   # + Entladen / - Laden
-        flow["soc"] = round(soc, 1) if soc is not None else None
+        flow["soc"] = int(round(max(0.0, min(100.0, soc)))) if soc is not None else None
 
         house = None
         if pv is not None:
@@ -535,8 +543,9 @@ class Daemon:
         flow["house"] = house
 
         aut = selfc = None
-        if house and house > 1:
-            aut = max(0.0, min(100.0, (house - gi) / house * 100))
+        if house is not None:
+            # ohne Verbrauch gibt es nichts zu decken -> 100 % (verhindert das Springen auf „–“)
+            aut = max(0.0, min(100.0, (house - gi) / house * 100)) if house > 1 else 100.0
         if pv and pv > 1:
             selfc = max(0.0, min(100.0, (pv - ge) / pv * 100))
         flow["autarky"] = round(aut, 1) if aut is not None else None
@@ -585,6 +594,12 @@ class Daemon:
         elif pvc["source"] != "none":
             pv_kwh = self.daily.get("pv_kwh", 0.0)
         out["pv_energy"] = round(max(0.0, pv_kwh), 3) if pv_kwh is not None else None
+        # Tageskennzahlen aus Energien – ruhiger als Momentanwerte
+        hk = out["house_energy"]
+        out["autarky"] = round(max(0.0, min(100.0, (hk - out["energy_import"]) / hk * 100)), 1) if hk > 0.01 else None
+        pk = out["pv_energy"]
+        out["selfconsumption"] = (round(max(0.0, min(100.0, (pk - out["energy_export"]) / pk * 100)), 1)
+                                  if pk is not None and pk > 0.01 else None)
         if final:
             out["date"] = self.daily.get("date")
         return out

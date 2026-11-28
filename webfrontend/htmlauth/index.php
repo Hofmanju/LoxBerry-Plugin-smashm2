@@ -82,6 +82,9 @@ if ($shm_page === "settings" && $_SERVER["REQUEST_METHOD"] === "POST") {
         foreach ([$shm_n["pv"]["topic"], $shm_n["battery"]["power_topic"], $shm_n["battery"]["soc_topic"]] as $t) {
             if ($t !== "" && strpos($t . "/", $shm_topic . "/") === 0) $shm_errors[] = "Externe Topics dürfen nicht unter „$shm_topic/“ liegen.";
         }
+        $shm_to = (int)($_POST["ext_timeout_h"] ?? 48);
+        if ($shm_to < 1 || $shm_to > 168) $shm_errors[] = "Gültigkeit externer Werte: 1 bis 168 Stunden.";
+        $shm_n["external"]["timeout_h"] = max(1, min(168, $shm_to));
         $shm_n["visu"]["max_power"] = max(1000, min(100000, (int)($shm_p["visu_max_power"] ?? 10000)));
         $shm_n["visu"]["public"] = $shm_b("visu_public");
 
@@ -300,6 +303,12 @@ $shm_devOptions = function ($current) use ($shm_devs, $shm_sel) {
     <div><label class="l" for="pv_factor">Faktor</label><input data-role="none" type="text" name="pv_factor" id="pv_factor" value="<?= h($shm_cfg["pv"]["factor"]) ?>">
       <p class="hint">1000 wenn das Topic kW liefert.</p></div>
   </div>
+  <div class="row">
+    <div><label class="l" for="ext_timeout_h">Gültigkeit externer Werte (Stunden)</label>
+      <input data-role="none" type="number" name="ext_timeout_h" id="ext_timeout_h" min="1" max="168" step="1" value="<?= h($shm_cfg["external"]["timeout_h"]) ?>">
+      <p class="hint">So lange gilt der letzte PV-/Batteriewert aus MQTT, bevor eine Warnung erscheint. Loxone sendet nur bei Änderung – im Winter
+      bleiben 0 W bzw. 0 % oft lange gleich. Standard: 48 h (2 Tage).</p></div>
+  </div>
   <details style="margin:10px 0 4px"><summary style="cursor:pointer;color:#b9c4ff;font-size:13px">PV- und Batteriewerte aus Loxone senden – Anleitung</summary>
   <div class="hint" style="margin-top:8px">
   Der Miniserver kann Werte über das LoxBerry-MQTT-Gateway veröffentlichen. In Loxone Config einen <b>virtuellen Ausgang</b> anlegen:<br>
@@ -310,7 +319,7 @@ $shm_devOptions = function ($current) use ($shm_devs, $shm_sel) {
   &nbsp;• Ladezustand in %: <code>loxone/battery/soc &lt;v&gt;</code><br>
   Hier dann als Quelle „MQTT-Topic“ wählen und die Topics <code>loxone/pv/power</code>, <code>loxone/battery/power</code>, <code>loxone/battery/soc</code> eintragen.
   Liefert Loxone kW, den Faktor auf 1000 setzen; bei der Batterie das Vorzeichen passend wählen.
-  Loxone sendet nur bei Änderung – das Plugin verwendet einen Wert daher bis zu 15 Minuten weiter.
+  Loxone sendet nur bei Änderung – das Plugin verwendet den letzten Wert daher so lange weiter, wie oben unter „Gültigkeit externer Werte“ eingestellt.
   </div></details>
   <div class="row">
     <div><label class="l" for="bat_source">Batterie-Quelle</label>

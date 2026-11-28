@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.0.8 – 28.11.2026
+- Kennzahlen ruhiger: „Autarkie heute“ und „Eigenverbrauch heute“ werden aus den Tagesenergien berechnet; der Momentanwert steht klein darunter. Die momentane Autarkie springt ohne Verbrauch nicht mehr auf „–“, sondern zeigt 100 %.
+- Neue MQTT-Topics `smashm2/today/autarky` und `smashm2/today/selfconsumption`.
+- Batterie-Ladezustand ohne Nachkommastellen.
+- Neue Einstellung „Gültigkeit externer Werte“ (Standard 48 h): So lange gelten PV- und Batteriewerte aus MQTT/Loxone, bevor gewarnt wird.
+
 ## 1.0.7 – 28.11.2026
 - Automatische Updates über GitHub (`release.cfg` / `prerelease.cfg`).
 - MIT-Lizenz hinzugefügt.
