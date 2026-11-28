@@ -1,0 +1,34 @@
+# Änderungen
+
+## 1.0.7 – 28.11.2026
+- Automatische Updates über GitHub (`release.cfg` / `prerelease.cfg`).
+- MIT-Lizenz hinzugefügt.
+
+## 1.0.6 – 26.11.2026
+- Adressen der öffentlichen Ansicht und der Vollbild-Ansicht als Feld mit „Kopieren“- und „Öffnen“-Knopf (auch auf iPad/iPhone und ohne HTTPS).
+
+## 1.0.5 – 26.11.2026
+- Öffentliche Ansicht: vollständiger, klickbarer Link (`/plugins/smashm2/index.php`) in Einstellungen und Energiefluss-Seite; `index.html` leitet weiter.
+- Anleitung „PV- und Batteriewerte aus Loxone senden“ mit dem UDP-Port des MQTT Gateways aus der LoxBerry-Konfiguration.
+- Externe PV-/Batteriewerte gelten 15 Minuten (Loxone sendet nur bei Änderung).
+
+## 1.0.4 – 26.11.2026
+- Behoben: „Cannot use object of type stdClass as array“ auf der Einstellungsseite. Der LoxBerry-Seitenkopf belegt globale Variablen wie `$cfg`; alle Variablen des Plugins tragen jetzt das Präfix `shm_`.
+
+## 1.0.3 – 26.11.2026
+- Einstellungsseite ohne Fieldsets/jQuery-Mobile-Elemente neu aufgebaut: Unter LoxBerry 4 war nur der erste Abschnitt sichtbar.
+- PHP-Fehler werden auf der Seite angezeigt statt die Seite abzuschneiden.
+
+## 1.0.2 – 26.11.2026
+- Neu: Drosselfaktor x (2–10) statt Sendeintervall. Nur jedes x-te Telegramm wird übertragen; Leistungen, Ströme, Spannungen, cos φ und Frequenz werden über die x Telegramme gemittelt, Autarkie und Eigenverbrauch aus den Mittelwerten berechnet. Ein bisheriges Sendeintervall wird übernommen.
+- E-Mail-Adresse des Autors korrigiert.
+
+## 1.0.1 – 26.11.2026
+- Keine fest kodierten Pfade mehr: Daemon-, Cron-, Install- und Deinstallationsskripte nutzen die LoxBerry-Platzhalter (`REPLACELB…`). Behebt die Installer-Warnung zu hardkodierten Pfaden.
+- Logging nach LoxBerry-Vorgabe: Logsitzung über `loxberry_log.sh`, LoxBerry-Zeilenformat, Loglevel aus der Plugin-Verwaltung (`CUSTOM_LOGLEVELS=true`), Größenbegrenzung wegen tmpfs.
+- Eigene Loglevel-Einstellung im Plugin entfernt.
+- Titel auf höchstens 25 Zeichen gekürzt („SMA Home Manager 2.0“).
+- Autor eingetragen: Jürgen Hofmann.
+
+## 1.0.0 – 26.11.2026
+- Erste Version: Speedwire-Empfang (Multicast/Unicast), passive Geräteerkennung, MQTT-Veröffentlichung unter `smashm2/…`, Energiefluss-Visualisierung.

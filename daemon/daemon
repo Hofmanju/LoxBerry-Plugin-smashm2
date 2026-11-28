@@ -1,0 +1,5 @@
+#!/bin/bash
+# Wird von LoxBerry beim Systemstart als root ausgeführt.
+# REPLACELBPBINDIR ersetzt der LoxBerry-Installer durch das Plugin-bin-Verzeichnis.
+REPLACELBPBINDIR/smashm2_ctl.sh start
+exit 0

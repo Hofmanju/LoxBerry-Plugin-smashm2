@@ -1,0 +1,4 @@
+#!/bin/bash
+# Watchdog: startet den smashm2-Daemon neu, falls er nicht läuft.
+REPLACELBPBINDIR/smashm2_ctl.sh check > /dev/null 2>&1
+exit 0
