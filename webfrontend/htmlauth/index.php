@@ -136,8 +136,8 @@ if ($HAVE_LBWEB) {
     $shm_assets = getenv("SHM_ASSETS") ?: "../html/assets";
 }
 ?>
-<link rel="stylesheet" href="<?= h($shm_assets) ?>/smashm2.css?v=1.0.0">
-<script src="<?= h($shm_assets) ?>/smashm2.js?v=1.0.0"></script>
+<link rel="stylesheet" href="<?= h($shm_assets) ?>/smashm2.css?v=1.0.9">
+<script src="<?= h($shm_assets) ?>/smashm2.js?v=1.0.9"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("input[data-path]").forEach(function (i) {

@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import speedwire  # noqa: E402
 from minimqtt import MiniMQTT  # noqa: E402
 
-VERSION = "1.0.8"
+VERSION = "1.0.9"
 PLUGIN = "smashm2"
 # Pfade: Die Platzhalter REPLACELB... ersetzt der LoxBerry-Installer bei der Installation.
 LBHOME = os.environ.get("LBHOMEDIR") or "REPLACELBHOMEDIR"

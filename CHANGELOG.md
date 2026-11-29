@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.9 – 29.11.2026
+- Öffentliche Ansicht: Die leeren Felder „SN“ und „IP“ in der Kopfzeile werden nicht mehr angezeigt (Seriennummer und IP bleiben dort absichtlich verborgen).
+- Nach einem Update lädt der Browser die neue Oberfläche sofort statt einer zwischengespeicherten alten Version.
+
 ## 1.0.8 – 28.11.2026
 - Kennzahlen ruhiger: „Autarkie heute“ und „Eigenverbrauch heute“ werden aus den Tagesenergien berechnet; der Momentanwert steht klein darunter. Die momentane Autarkie springt ohne Verbrauch nicht mehr auf „–“, sondern zeigt 100 %.
 - Neue MQTT-Topics `smashm2/today/autarky` und `smashm2/today/selfconsumption`.

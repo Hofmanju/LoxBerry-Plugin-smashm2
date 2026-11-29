@@ -58,8 +58,8 @@
     parts.push('<span><span class="shm-dot ' + (ok ? 'ok' : (stale ? 'err' : 'warn')) + '"></span><b>' +
       esc(dev ? dev.name : 'Kein Gerät') + '</b></span>');
     if (dev) {
-      parts.push('<span>SN <b>' + esc(dev.serial) + '</b></span>');
-      parts.push('<span>IP <b>' + esc(dev.ip) + '</b></span>');
+      if (dev.serial) parts.push('<span>SN <b>' + esc(dev.serial) + '</b></span>');
+      if (dev.ip) parts.push('<span>IP <b>' + esc(dev.ip) + '</b></span>');
       if (dev.firmware) parts.push('<span>FW <b>' + esc(dev.firmware) + '</b></span>');
     }
     parts.push('<span class="sp"></span>');
