@@ -10,10 +10,10 @@ if (!shm_public_enabled()) {
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energiefluss</title>
-<link rel="stylesheet" href="assets/smashm2.css?v=1.0.9">
+<link rel="stylesheet" href="assets/smashm2.css?v=1.0.10">
 <style>html,body{margin:0;background:#0b1220}</style>
 </head><body>
 <div id="shm-app"></div>
-<script src="assets/smashm2.js?v=1.0.9"></script>
+<script src="assets/smashm2.js?v=1.0.10"></script>
 <script>SMASHM2.init({mode:"flow", kiosk:true, state:"data.php?what=state", history:"data.php?what=history"});</script>
 </body></html>

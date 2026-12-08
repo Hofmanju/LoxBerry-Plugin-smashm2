@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.0.10 – 08.12.2026
+- Neue Einstellung „Weiterleitung an den Miniserver (MQTT Gateway)“: alle Werte, nur Kernwerte oder keine. Das Plugin schreibt `mqtt_subscriptions.cfg` passend dazu; das MQTT Gateway übernimmt die Änderung selbst. Hintergrund: Viele weitergeleitete Werte können das Gateway so auslasten, dass andere Daten (virtuelle Ausgänge des Miniservers, andere Plugins) nicht mehr durchkommen.
+- Bestehende Installationen behalten ihre Einstellungen und leiten weiter alle Werte weiter. Neuinstallationen: nur Kernwerte, Phasenwerte aus.
+- `smashm2/info/lastupdate` wird höchstens einmal pro Minute gesendet statt bei jedem Senden.
+- Die Meldung „Der Hintergrunddienst liefert keine Daten“ erscheint nicht mehr fälschlich, wenn die Uhr von Browser und LoxBerry voneinander abweichen. Das Alter der Daten wird jetzt auf dem LoxBerry berechnet; auch „Aktualisiert vor …“ und die 24-h-Grafik gleichen die Abweichung aus.
+
 ## 1.0.9 – 29.11.2026
 - Öffentliche Ansicht: Die leeren Felder „SN“ und „IP“ in der Kopfzeile werden nicht mehr angezeigt (Seriennummer und IP bleiben dort absichtlich verborgen).
 - Nach einem Update lädt der Browser die neue Oberfläche sofort statt einer zwischengespeicherten alten Version.

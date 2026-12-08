@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import speedwire  # noqa: E402
 from minimqtt import MiniMQTT  # noqa: E402
 
-VERSION = "1.0.9"
+VERSION = "1.0.10"
 PLUGIN = "smashm2"
 # Pfade: Die Platzhalter REPLACELB... ersetzt der LoxBerry-Installer bei der Installation.
 LBHOME = os.environ.get("LBHOMEDIR") or "REPLACELBHOMEDIR"
@@ -51,6 +51,9 @@ DEFAULT_CONFIG = {
         "user": "",
         "pass": "",
         "retain": True,
+        # Weiterleitung an den Miniserver über das MQTT Gateway (mqtt_subscriptions.cfg):
+        # all = <topic>/# (Verhalten bis 1.0.9), core = nur Kernwerte, none = nichts
+        "forward": "all",
     },
     "publish": {
         "throttle": 5,           # Drosselfaktor: nur jedes x-te Telegramm senden (2-10), gemittelt
@@ -240,6 +243,42 @@ def loxberry_mqtt():
     return None
 
 
+FORWARD_CORE = ("grid/power", "grid/power_import", "grid/power_export", "grid/energy_import",
+                "grid/energy_export", "today/#", "pv/#", "battery/#", "house/#", "kpi/#", "status")
+
+
+def subscription_lines(cfg):
+    """Zeilen für mqtt_subscriptions.cfg (MQTT Gateway → Miniserver) je nach Einstellung."""
+    t = str(cfg["mqtt"].get("topic") or "smashm2").strip("/") or "smashm2"
+    mode = str(cfg["mqtt"].get("forward") or "all")
+    if mode == "none":
+        return []
+    if mode == "core":
+        return ["%s/%s" % (t, x) for x in FORWARD_CORE]
+    return ["%s/#" % t]
+
+
+def sync_subscriptions(cfg, cfg_dir):
+    """Schreibt mqtt_subscriptions.cfg nur bei Änderung (das MQTT Gateway liest die Datei dann neu ein)."""
+    path = os.path.join(cfg_dir, "mqtt_subscriptions.cfg")
+    lines = subscription_lines(cfg)
+    content = "".join(l + "\n" for l in lines)
+    try:
+        with open(path) as f:
+            if f.read() == content:
+                return
+    except OSError:
+        pass
+    try:
+        tmp = path + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(content)
+        os.replace(tmp, path)
+        log.info("Weiterleitung an den Miniserver: %s", ", ".join(lines) if lines else "keine")
+    except OSError as e:
+        log.warning("mqtt_subscriptions.cfg: %s", e)
+
+
 # --------------------------------------------------------------------- Daemon
 class Daemon:
     def __init__(self, args):
@@ -271,6 +310,7 @@ class Daemon:
         self.acc_serial = None
         self.last_topics = {}
         self.last_full_pub = 0
+        self.last_lastupdate = 0
         self.published = {}
         self.ext_topics = {}
 
@@ -307,6 +347,7 @@ class Daemon:
         self.cfg = deep_merge(DEFAULT_CONFIG, user)
         self.acc = []
         log.info("Konfiguration geladen (Erkennung: %s)", self.cfg["detection"])
+        sync_subscriptions(self.cfg, os.path.dirname(os.path.abspath(self.cfg_path)))
         return True
 
     @property
@@ -784,7 +825,10 @@ class Daemon:
                 continue
             if self.mqtt.publish(tp, s, retain=retain):
                 self.published[tp] = s
-        self.mqtt.publish(self.topic + "/info/lastupdate", str(int(now)), retain=retain)
+        # Zeitstempel höchstens 1x pro Minute (sonst geht er bei jedem Senden an den Miniserver)
+        if full or now - self.last_lastupdate >= 60:
+            if self.mqtt.publish(self.topic + "/info/lastupdate", str(int(now)), retain=retain):
+                self.last_lastupdate = now
         if self.cfg["publish"].get("json"):
             js = {k[len(self.topic) + 1:]: v for k, v in topics.items()}
             self.mqtt.publish(self.topic + "/json", json.dumps(js, separators=(",", ":")), retain=False)

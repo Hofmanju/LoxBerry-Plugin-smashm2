@@ -16,6 +16,7 @@ foreach ($st["devices"] ?? [] as $d) {
 }
 echo json_encode([
     "ts" => $st["ts"] ?? 0,
+    "age" => !empty($st["ts"]) ? round(microtime(true) - $st["ts"], 1) : null,
     "flow" => $st["flow"] ?? ["valid" => false],
     "meter" => isset($st["meter"]) ? ["total" => $st["meter"]["total"] ?? [], "L1" => $st["meter"]["L1"] ?? [],
                                       "L2" => $st["meter"]["L2"] ?? [], "L3" => $st["meter"]["L3"] ?? []] : null,

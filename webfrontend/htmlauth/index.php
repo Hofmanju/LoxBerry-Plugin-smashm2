@@ -52,6 +52,7 @@ if ($shm_page === "settings" && $_SERVER["REQUEST_METHOD"] === "POST") {
         $shm_n["mqtt"]["user"] = trim($shm_p["mqtt_user"] ?? "");
         if (($shm_p["mqtt_pass"] ?? "") !== "********") $shm_n["mqtt"]["pass"] = $shm_p["mqtt_pass"] ?? "";
         $shm_n["mqtt"]["retain"] = $shm_b("mqtt_retain");
+        $shm_n["mqtt"]["forward"] = in_array($shm_p["mqtt_forward"] ?? "", ["all", "core", "none"], true) ? $shm_p["mqtt_forward"] : "all";
 
         $shm_thr = (int)($shm_p["pub_throttle"] ?? 5);
         if ($shm_thr < 2 || $shm_thr > 10) $shm_errors[] = "Drosselfaktor muss zwischen 2 und 10 liegen.";
@@ -92,8 +93,10 @@ if ($shm_page === "settings" && $_SERVER["REQUEST_METHOD"] === "POST") {
         if (!$shm_errors) {
             if (shm_save_config($shm_n)) {
                 $shm_messages[] = "Einstellungen gespeichert. Der Dienst übernimmt sie automatisch innerhalb weniger Sekunden.";
-                // Subscription für das MQTT-Gateway an das gewählte Topic anpassen
-                @file_put_contents("$SHM_CFGDIR/mqtt_subscriptions.cfg", $shm_topic . "/#\n");
+                // Subscriptions des MQTT Gateways (Weiterleitung an den Miniserver) nur bei Änderung schreiben
+                $shm_subf = "$SHM_CFGDIR/mqtt_subscriptions.cfg";
+                $shm_subs = implode("", array_map(function ($l) { return "$l\n"; }, shm_subscription_lines($shm_n)));
+                if (!is_readable($shm_subf) || file_get_contents($shm_subf) !== $shm_subs) @file_put_contents($shm_subf, $shm_subs);
             } else {
                 $shm_errors[] = "Konfiguration konnte nicht geschrieben werden ($SHM_CFGFILE).";
             }
@@ -136,8 +139,8 @@ if ($HAVE_LBWEB) {
     $shm_assets = getenv("SHM_ASSETS") ?: "../html/assets";
 }
 ?>
-<link rel="stylesheet" href="<?= h($shm_assets) ?>/smashm2.css?v=1.0.9">
-<script src="<?= h($shm_assets) ?>/smashm2.js?v=1.0.9"></script>
+<link rel="stylesheet" href="<?= h($shm_assets) ?>/smashm2.css?v=1.0.10">
+<script src="<?= h($shm_assets) ?>/smashm2.js?v=1.0.10"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("input[data-path]").forEach(function (i) {
@@ -273,6 +276,17 @@ $shm_devOptions = function ($current) use ($shm_devs, $shm_sel) {
     <div><label class="l" for="mqtt_port">Port</label><input data-role="none" type="number" name="mqtt_port" id="mqtt_port" value="<?= h($shm_cfg["mqtt"]["port"]) ?>"></div>
     <div><label class="l" for="mqtt_user">Benutzer</label><input data-role="none" type="text" name="mqtt_user" id="mqtt_user" value="<?= h($shm_cfg["mqtt"]["user"]) ?>" autocomplete="off"></div>
     <div><label class="l" for="mqtt_pass">Passwort</label><input data-role="none" type="password" name="mqtt_pass" id="mqtt_pass" value="<?= $shm_cfg["mqtt"]["pass"] !== "" ? "********" : "" ?>" autocomplete="new-password"></div>
+  </div>
+  <div class="row">
+    <div><label class="l" for="mqtt_forward">Weiterleitung an den Miniserver (MQTT Gateway)</label>
+      <select data-role="none" name="mqtt_forward" id="mqtt_forward">
+        <option value="all" <?= $shm_sel($shm_cfg["mqtt"]["forward"], "all") ?>>Alle Werte (<?= h($shm_cfg["mqtt"]["topic"]) ?>/#)</option>
+        <option value="core" <?= $shm_sel($shm_cfg["mqtt"]["forward"], "core") ?>>Nur Kernwerte (Netz, Tageswerte, PV, Batterie, Haus, Kennzahlen)</option>
+        <option value="none" <?= $shm_sel($shm_cfg["mqtt"]["forward"], "none") ?>>Keine – nur MQTT, nichts an den Miniserver</option>
+      </select>
+      <p class="hint">Legt fest, welche Topics das MQTT Gateway an den Miniserver schickt (Datei <code>mqtt_subscriptions.cfg</code>).
+      Jeder weitergeleitete Wert ist ein eigener Aufruf des Gateways beim Miniserver. Laufen über das Gateway noch andere Plugins
+      oder virtuelle Ausgänge, „Nur Kernwerte“ oder „Keine“ wählen. Die Werte bleiben im MQTT-Broker in jedem Fall verfügbar.</p></div>
   </div>
   <label class="cb"><input data-role="none" type="checkbox" name="mqtt_retain" value="1" <?= $shm_chk($shm_cfg["mqtt"]["retain"]) ?>> Retain-Flag setzen</label>
   <label class="cb"><input data-role="none" type="checkbox" name="pub_only_changed" value="1" <?= $shm_chk($shm_cfg["publish"]["only_changed"]) ?>> Nur geänderte Werte senden (alle 5 min vollständig)</label>

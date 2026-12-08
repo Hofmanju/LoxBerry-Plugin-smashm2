@@ -30,9 +30,12 @@
     if (w == null || isNaN(w)) return '–';
     return Math.abs(w) >= 1000 ? num(w / 1000, 2) + ' kW' : num(Math.round(w), 0) + ' W';
   }
+  // Abweichung Browser-Uhr ↔ LoxBerry-Uhr (s); wird bei jeder Statusabfrage nachgeführt
+  var clockSkew = 0;
+  function serverNow() { return Date.now() / 1000 - clockSkew; }
   function ago(ts) {
     if (!ts) return 'nie';
-    var s = Math.max(0, Date.now() / 1000 - ts);
+    var s = Math.max(0, serverNow() - ts);
     if (s < 2) return 'gerade eben';
     if (s < 90) return 'vor ' + Math.round(s) + ' s';
     if (s < 5400) return 'vor ' + Math.round(s / 60) + ' min';
@@ -325,7 +328,7 @@
         c.fillText('Verlaufsdaten werden minütlich gesammelt …', w / 2, hh / 2); geo = null; return;
       }
       var L = 44, Rr = 10, T = 10, B = 22, pw = w - L - Rr, ph = hh - T - B;
-      var t1 = Date.now() / 1000, t0 = t1 - 86400;
+      var t1 = serverNow(), t0 = t1 - 86400;
       var lo = 0, hi = 500;
       data.forEach(function (d) { for (var i = 1; i < 5; i++) if (d[i] != null) { lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); } });
       var step = [100, 200, 500, 1000, 2000, 5000, 10000, 20000].find(function (s) { return (hi - lo) / s <= 6; }) || 50000;
@@ -505,7 +508,9 @@
       fetch(opt.state, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
       }).then(function (st) {
-        var stale = !st.ts || Date.now() / 1000 - st.ts > 15;
+        // Alter vom Server (1.0.10+); Browser-Uhr nur als Rückfall
+        if (typeof st.age === 'number' && st.ts) clockSkew = Date.now() / 1000 - (st.ts + st.age);
+        var stale = !st.ts || (typeof st.age === 'number' ? st.age > 15 : Date.now() / 1000 - st.ts > 15);
         renderStatus(status, st, stale); renderWarnings(warn, st, stale);
         if (flowView) { flowView.update(st); renderKpis(kpis, st); renderPhases(phases, st); }
         else if (opt.mode === 'values') renderValues(content, st);

@@ -14,7 +14,11 @@ function out_json($data, $code = 200) {
 switch ($shm_action) {
     case "state":
         $shm_f = "$SHM_RUNTIME/state.json";
-        out_json(is_readable($shm_f) ? file_get_contents($shm_f) : json_encode(["ts" => 0, "devices" => [], "flow" => ["valid" => false]]));
+        $shm_st = is_readable($shm_f) ? (json_decode(file_get_contents($shm_f), true) ?: []) : [];
+        if (!$shm_st) $shm_st = ["ts" => 0, "devices" => [], "flow" => ["valid" => false]];
+        // Alter auf dem LoxBerry berechnen – unabhängig von der Uhr des Browsers
+        $shm_st["age"] = !empty($shm_st["ts"]) ? round(microtime(true) - $shm_st["ts"], 1) : null;
+        out_json($shm_st);
     case "history":
         $shm_f = "$SHM_RUNTIME/history.json";
         out_json(is_readable($shm_f) ? file_get_contents($shm_f) : "[]");

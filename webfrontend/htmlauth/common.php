@@ -15,13 +15,27 @@ function shm_defaults() {
         "enabled" => true, "detection" => "auto", "serial" => "", "ip" => "",
         "multicast_group" => "239.12.255.254", "port" => 9522, "interface" => "auto",
         "mqtt" => ["topic" => "smashm2", "use_loxberry" => true, "host" => "localhost", "port" => 1883,
-                   "user" => "", "pass" => "", "retain" => true],
+                   "user" => "", "pass" => "", "retain" => true, "forward" => "all"],
         "publish" => ["throttle" => 5, "only_changed" => true, "phases" => true, "extended" => false, "json" => false],
         "pv" => ["source" => "none", "meter_serial" => "", "meter_direction" => "export", "topic" => "", "factor" => 1.0],
         "battery" => ["source" => "none", "power_topic" => "", "power_positive" => "discharge", "soc_topic" => ""],
         "external" => ["timeout_h" => 48],
         "visu" => ["public" => false, "max_power" => 10000],
     ];
+}
+
+// Zeilen für mqtt_subscriptions.cfg (MQTT Gateway → Miniserver); gleiche Logik wie im Dienst
+function shm_subscription_lines($shm_cfg) {
+    $t = trim((string)($shm_cfg["mqtt"]["topic"] ?? "smashm2"), "/");
+    if ($t === "") $t = "smashm2";
+    $mode = $shm_cfg["mqtt"]["forward"] ?? "all";
+    if ($mode === "none") return [];
+    if ($mode === "core") {
+        return array_map(function ($x) use ($t) { return "$t/$x"; },
+            ["grid/power", "grid/power_import", "grid/power_export", "grid/energy_import", "grid/energy_export",
+             "today/#", "pv/#", "battery/#", "house/#", "kpi/#", "status"]);
+    }
+    return ["$t/#"];
 }
 
 function shm_merge($a, $shm_b) {

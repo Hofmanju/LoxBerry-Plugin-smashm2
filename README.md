@@ -106,8 +106,15 @@ Ladezustand und Geräteinfos werden mit dem letzten Wert gesendet. Zusätzlich g
 
 Optional: Blind-/Scheinleistung, Phasenzähler und ein Gesamt-JSON unter `smashm2/json`.
 
-Das Plugin trägt `smashm2/#` per `mqtt_subscriptions.cfg` beim MQTT Gateway ein.
-Falls die Subscription nicht automatisch erscheint, `smashm2/#` im MQTT Gateway unter „Subscriptions“ eintragen.
+**Weiterleitung an den Miniserver:** Welche Topics das MQTT Gateway an den Miniserver schickt, steuert die Einstellung
+„Weiterleitung an den Miniserver“. Das Plugin schreibt dazu `mqtt_subscriptions.cfg`:
+
+- **Alle Werte** – `smashm2/#` (Verhalten bis 1.0.9, bleibt bei bestehenden Installationen eingestellt)
+- **Nur Kernwerte** – Netz (Leistung, Bezug, Einspeisung, Zählerstände), `today/#`, `pv/#`, `battery/#`, `house/#`, `kpi/#`, `status` (Standard bei Neuinstallation)
+- **Keine** – die Werte stehen nur im MQTT-Broker (z. B. für Stats4Lox oder andere Abnehmer)
+
+Jeder weitergeleitete Wert ist ein eigener Aufruf des Gateways beim Miniserver. Laufen über das Gateway noch andere
+Plugins oder virtuelle Ausgänge des Miniservers, und kommen deren Daten nicht mehr an, „Nur Kernwerte“ oder „Keine“ wählen.
 
 ## PV, Hausverbrauch & Batterie (optional)
 
